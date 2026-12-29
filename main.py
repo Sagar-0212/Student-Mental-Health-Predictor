@@ -57,6 +57,12 @@ def script():
     return FileResponse(BASE_DIR / 'script.js')
 
 
+# Preview picture that LinkedIn shows for the link.
+@app.api_route('/og-image.png', methods=['GET', 'HEAD'], include_in_schema=False)
+def preview_image():
+    return FileResponse(BASE_DIR / 'og-image.png')
+
+
 @app.get('/health')
 def health():
     return {'status': 'ok', 'message': 'Student Mental Health Predictor API is running'}
