@@ -1,21 +1,18 @@
+from pathlib import Path
+from typing import Literal
+
 import joblib
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from typing import Literal
-from fastapi.middleware.cors import CORSMiddleware
 
-model = joblib.load('Mental_Helth_Model.pkl')
+BASE_DIR = Path(__file__).resolve().parent
+
+model = joblib.load(BASE_DIR / 'Mental_Helth_Model.pkl')
 top_countries = ['Other','India','USA','Canada','Australia','UK','Germany','Mexico','Turkey','France']
 
-app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(title='Student Mental Health Predictor')
 
 
 #A first Pydantic Model
@@ -44,8 +41,24 @@ class PredictionResponse(BaseModel):
 
 
 
-@app.get('/')
-def greet():
+# The website is served by the same app, so one URL runs everything.
+@app.api_route('/', methods=['GET', 'HEAD'], include_in_schema=False)
+def home():
+    return FileResponse(BASE_DIR / 'index.html')
+
+
+@app.get('/style.css', include_in_schema=False)
+def styles():
+    return FileResponse(BASE_DIR / 'style.css')
+
+
+@app.get('/script.js', include_in_schema=False)
+def script():
+    return FileResponse(BASE_DIR / 'script.js')
+
+
+@app.get('/health')
+def health():
     return {'status': 'ok', 'message': 'Student Mental Health Predictor API is running'}
 
 

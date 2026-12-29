@@ -1,10 +1,8 @@
 (() => {
   "use strict";
 
-  // Use the local backend during development, the deployed one otherwise.
-  const API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-    ? "http://127.0.0.1:8000"
-    : "https://metal-health-predictor.onrender.com";
+  // The website and the API are served by the same FastAPI app (main.py).
+  const API_BASE = "";
 
   // ---------------------------------------------------------
   // Theme toggle (light / dark), persisted in localStorage
@@ -377,7 +375,7 @@
       clearLoadingSteps();
       renderError(
         "Can't reach the server",
-        `Couldn't connect to ${API_BASE}. Make sure the backend is running (uvicorn main:app --reload --port 8000) and reachable from this page.`
+        "Couldn't connect to the server. It may be starting up, so please wait a minute and try again."
       );
     } finally {
       setSubmitting(false);

@@ -134,7 +134,7 @@ The model's raw prediction is remapped onto a friendlier **1–10 scale** before
 
 ```
 .
-├── main.py                                            # FastAPI backend
+├── main.py                                            # FastAPI backend, also serves the website
 ├── Mental_Helth_Model.pkl                             # Trained sklearn pipeline
 ├── index.html                                         # Frontend markup
 ├── style.css                                          # Frontend styling (light/dark theme)
@@ -148,6 +148,9 @@ The model's raw prediction is remapped onto a friendlier **1–10 scale** before
 ## 🔌 API Reference
 
 ### `GET /`
+The website.
+
+### `GET /health`
 Health check.
 
 ### `POST /predict`
@@ -196,30 +199,19 @@ The frontend remaps this raw value to the 1–10 display scale and signal label 
 pip install -r requirements.txt
 ```
 
-**2. Start the backend**
+**2. Start the app**
 ```bash
 uvicorn main:app --reload --port 8000
 ```
-
-**3. Serve the frontend**
-```bash
-python -m http.server 5500
-```
-Then visit `http://127.0.0.1:5500`.
-
-> 💡 `script.js` uses the local backend (`http://127.0.0.1:8000`) when the page is opened from `localhost` or `127.0.0.1`, and the deployed backend otherwise.
+Then visit `http://127.0.0.1:8000`. FastAPI serves both the website and the API.
 
 ---
 
 ## ☁️ Deployment Notes
 
-- On Render (or similar), the start command should bind to the platform's assigned port:
-  ```bash
-  uvicorn main:app --host 0.0.0.0 --port $PORT
-  ```
-- After deploying the backend, update `API_BASE` in `script.js` to the live backend URL.
-- Free-tier hosts that spin down on inactivity will have a slower first request after idling, while the server restarts and the model reloads into memory. Subsequent requests are fast.
-- `CORS` is enabled for all origins by default in `main.py` — tighten `allow_origins` to your actual frontend domain before using this in production.
+- `render.yaml` holds the Render settings: build with `pip install -r requirements.txt` and start with `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+- The website and the API share one URL, so there is no separate frontend to deploy and no CORS setup.
+- On the free plan the server sleeps when idle, so the first visit can take about a minute. Later requests are fast.
 
 ---
 
