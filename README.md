@@ -4,6 +4,8 @@
 
 **A student wellness prediction app — habits in, a clear signal out.**
 
+**[Live demo](https://student-mental-health-predictor-7okc.onrender.com)** (free server, so the first visit can take about a minute)
+
 [![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
