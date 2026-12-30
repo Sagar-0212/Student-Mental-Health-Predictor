@@ -1,17 +1,12 @@
 (() => {
   "use strict";
 
-  // The public page is on GitHub Pages and calls the API on Render.
-  // When FastAPI serves the page itself (locally or on Render), the API is on the same address.
-  const RENDER_API = "https://student-mental-health-predictor-7okc.onrender.com";
-  const servedByApi =
-    ["localhost", "127.0.0.1"].includes(window.location.hostname) ||
-    window.location.origin === RENDER_API;
-  const API_BASE = servedByApi ? "" : RENDER_API;
+  // The website and the API share one address.
+  const API_BASE = "";
 
   // ---------------------------------------------------------
-  // Render's free server sleeps when idle, so wake it as soon as
-  // the page opens, while the visitor is still filling in the form.
+  // A quiet server needs a moment to load the model, so call it as
+  // soon as the page opens, while the visitor is filling in the form.
   // ---------------------------------------------------------
   const WAKE_LIMIT_MS = 180000;
   const AWAKE_FOR_MS = 600000;

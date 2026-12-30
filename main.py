@@ -1,27 +1,20 @@
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
 import joblib
 import pandas as pd
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
+PUBLIC_DIR = BASE_DIR / 'public'
 
 model = joblib.load(BASE_DIR / 'Mental_Helth_Model.pkl')
 top_countries = ['Other','India','USA','Canada','Australia','UK','Germany','Mexico','Turkey','France']
 
 app = FastAPI(title='Student Mental Health Predictor')
-
-# The public page is on GitHub Pages, so that address may call this API.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=['https://sagar-0212.github.io'],
-    allow_methods=['GET', 'POST'],
-    allow_headers=['Content-Type'],
-)
 
 
 #A first Pydantic Model
@@ -50,30 +43,44 @@ class PredictionResponse(BaseModel):
 
 
 
-# The website is served by the same app, so one URL runs everything.
+# Vercel serves the files in public/ itself. These routes serve them locally and on Render.
 @app.api_route('/', methods=['GET', 'HEAD'], include_in_schema=False)
 def home():
-    return FileResponse(BASE_DIR / 'index.html')
+    return FileResponse(PUBLIC_DIR / 'index.html')
 
 
 @app.get('/style.css', include_in_schema=False)
 def styles():
-    return FileResponse(BASE_DIR / 'style.css')
+    return FileResponse(PUBLIC_DIR / 'style.css')
 
 
 @app.get('/script.js', include_in_schema=False)
 def script():
-    return FileResponse(BASE_DIR / 'script.js')
+    return FileResponse(PUBLIC_DIR / 'script.js')
 
 
 # Preview picture that LinkedIn shows for the link.
 @app.api_route('/og-image.png', methods=['GET', 'HEAD'], include_in_schema=False)
 def preview_image():
-    return FileResponse(BASE_DIR / 'og-image.png')
+    return FileResponse(PUBLIC_DIR / 'og-image.png')
 
 
+# Runs one sample prediction per server start, so the visitor's first one is fast.
+@lru_cache(maxsize=1)
+def warm_up():
+    predict(StudentData(
+        age=20, gender='Female', country='India', academic_level='Undergraduate',
+        most_used_platform='Instagram', purpose_of_use='Education',
+        avg_daily_usage_hours=4, daily_unlocks=50, study_hours=4,
+        physical_activity_hours=1, sleep_hours_per_night=7, stress_level='Medium',
+    ))
+    return True
+
+
+# The page calls this as soon as it opens.
 @app.get('/health')
 def health():
+    warm_up()
     return {'status': 'ok', 'message': 'Student Mental Health Predictor API is running'}
 
 
