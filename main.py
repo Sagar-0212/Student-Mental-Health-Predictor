@@ -4,6 +4,7 @@ from typing import Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -13,6 +14,14 @@ model = joblib.load(BASE_DIR / 'Mental_Helth_Model.pkl')
 top_countries = ['Other','India','USA','Canada','Australia','UK','Germany','Mexico','Turkey','France']
 
 app = FastAPI(title='Student Mental Health Predictor')
+
+# The public page is on GitHub Pages, so that address may call this API.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=['https://sagar-0212.github.io'],
+    allow_methods=['GET', 'POST'],
+    allow_headers=['Content-Type'],
+)
 
 
 #A first Pydantic Model

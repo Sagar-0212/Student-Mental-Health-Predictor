@@ -4,7 +4,7 @@
 
 **A student wellness prediction app — habits in, a clear signal out.**
 
-**[Live demo](https://student-mental-health-predictor-7okc.onrender.com)** (free server, so the first visit can take about a minute)
+**[Live demo](https://sagar-0212.github.io/Student-Mental-Health-Predictor/)** (the first prediction can take about a minute while the free server wakes up)
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -212,7 +212,8 @@ Then visit `http://127.0.0.1:8000`. FastAPI serves both the website and the API.
 ## ☁️ Deployment Notes
 
 - `render.yaml` holds the Render settings: build with `pip install -r requirements.txt` and start with `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-- The website and the API share one URL, so there is no separate frontend to deploy and no CORS setup.
+- The public page is on GitHub Pages, so it opens straight away. It calls the API on Render and wakes it as soon as the page loads.
+- `main.py` allows requests only from the GitHub Pages address (CORS). FastAPI can also serve the page itself, which is how it runs locally.
 - On the free plan the server sleeps when idle, so the first visit can take about a minute. Later requests are fast.
 
 ---

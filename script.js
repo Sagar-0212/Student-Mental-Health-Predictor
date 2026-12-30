@@ -1,8 +1,57 @@
 (() => {
   "use strict";
 
-  // The website and the API are served by the same FastAPI app (main.py).
-  const API_BASE = "";
+  // The public page is on GitHub Pages and calls the API on Render.
+  // When FastAPI serves the page itself (locally or on Render), the API is on the same address.
+  const RENDER_API = "https://student-mental-health-predictor-7okc.onrender.com";
+  const servedByApi =
+    ["localhost", "127.0.0.1"].includes(window.location.hostname) ||
+    window.location.origin === RENDER_API;
+  const API_BASE = servedByApi ? "" : RENDER_API;
+
+  // ---------------------------------------------------------
+  // Render's free server sleeps when idle, so wake it as soon as
+  // the page opens, while the visitor is still filling in the form.
+  // ---------------------------------------------------------
+  const WAKE_LIMIT_MS = 180000;
+  const AWAKE_FOR_MS = 600000;
+  let wakePromise = null;
+  let lastAwakeAt = 0;
+
+  async function isServerAwake() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90000);
+    try {
+      const res = await fetch(`${API_BASE}/health`, { cache: "no-store", signal: controller.signal });
+      return res.ok && (await res.json()).status === "ok";
+    } catch (e) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function waitForServer() {
+    const deadline = Date.now() + WAKE_LIMIT_MS;
+    while (Date.now() < deadline) {
+      if (await isServerAwake()) {
+        lastAwakeAt = Date.now();
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+    throw new Error("The server did not wake up in time.");
+  }
+
+  function wakeServer() {
+    if (Date.now() - lastAwakeAt < AWAKE_FOR_MS) return Promise.resolve();
+    if (!wakePromise) {
+      wakePromise = waitForServer().finally(() => { wakePromise = null; });
+    }
+    return wakePromise;
+  }
+
+  wakeServer().catch(() => { /* the form tries again on submit */ });
 
   // ---------------------------------------------------------
   // Theme toggle (light / dark), persisted in localStorage
@@ -334,6 +383,7 @@
     runLoadingSteps();
 
     try {
+      await wakeServer();
       const res = await fetch(`${API_BASE}/predict`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -369,6 +419,7 @@
         return;
       }
 
+      lastAwakeAt = Date.now();
       clearLoadingSteps();
       renderResult(data.predicted_mental_health_score);
     } catch (err) {
