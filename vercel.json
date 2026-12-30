@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
+  "buildCommand": "find .vercel/python/.venv -type d -name tests -prune -exec rm -rf {} +",
   "functions": {
     "main.py": {
       "excludeFiles": "{public/**,*.ipynb,*.csv,README.md,render.yaml}"
