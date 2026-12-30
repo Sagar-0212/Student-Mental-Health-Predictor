@@ -4,7 +4,7 @@
 
 **A student wellness prediction app — habits in, a clear signal out.**
 
-**[Live demo](https://student-mental-health-predictor-7okc.onrender.com/)** (the first prediction can take about a minute while the free server wakes up)
+**[Live demo](https://student-mental-health-predictor-khaki.vercel.app/)**
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -138,9 +138,8 @@ The model's raw prediction is remapped onto a friendlier **1–10 scale** before
 .
 ├── main.py                                            # FastAPI backend, also serves the website
 ├── Mental_Helth_Model.pkl                             # Trained sklearn pipeline
-├── index.html                                         # Frontend markup
-├── style.css                                          # Frontend styling (light/dark theme)
-├── script.js                                          # Frontend logic, remap + display
+├── public/                                            # Website: index.html, style.css, script.js
+├── vercel.json, render.yaml                           # Hosting settings
 ├── ML_Project.ipynb                                   # Model training notebook
 └── Student Social Media And Mental Health Impact.csv   # Training dataset
 ```
@@ -211,10 +210,10 @@ Then visit `http://127.0.0.1:8000`. FastAPI serves both the website and the API.
 
 ## ☁️ Deployment Notes
 
-- `render.yaml` holds the Render settings: build with `pip install -r requirements.txt` and start with `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-- The public page is on GitHub Pages, so it opens straight away. It calls the API on Render and wakes it as soon as the page loads.
-- `main.py` allows requests only from the GitHub Pages address (CORS). FastAPI can also serve the page itself, which is how it runs locally.
-- On the free plan the server sleeps when idle, so the first visit can take about a minute. Later requests are fast.
+- The live demo runs on Vercel. The files in `public/` are served as a static page, and `main.py` runs as a Python function with the model.
+- The page calls `/health` as soon as it opens, which loads the model while the visitor fills in the form.
+- `vercel.json` sets the region and removes the libraries' own test files, which keeps the app small enough to start without installing packages again.
+- A second copy runs on [Render](https://student-mental-health-predictor-7okc.onrender.com) as a backup, using `render.yaml`.
 
 ---
 
