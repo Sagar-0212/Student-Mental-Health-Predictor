@@ -4,7 +4,7 @@
 
 **A student wellness prediction app — habits in, a clear signal out.**
 
-**[Live demo](https://sagar-0212.github.io/Student-Mental-Health-Predictor/)** (the first prediction can take about a minute while the free server wakes up)
+**[Live demo](https://student-mental-health-predictor-7okc.onrender.com/)** (the first prediction can take about a minute while the free server wakes up)
 
 [![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
